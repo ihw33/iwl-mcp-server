@@ -1,0 +1,23 @@
+[project]
+name = "iwl-mcp-server"
+version = "0.1.0"
+description = "IWL MCP Server for GitHub ↔ Obsidian integration"
+requires-python = ">=3.10"
+dependencies = [
+    "mcp>=1.0.0",
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "PyGithub>=2.1.0",
+    "uvicorn[standard]>=0.24.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mcp_server*"]
+
+[project.scripts]
+iwl-mcp = "mcp_server.main:main"
