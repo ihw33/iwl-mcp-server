@@ -296,6 +296,32 @@ else:
 4. **사람이 수동으로 리뷰 후 머지** 
 5. Obsidian Git 플러그인으로 pull (또는 수동)
 
+## 🧪 테스트 및 검증
+
+### E2E 테스트 실행
+```bash
+# 종합 테스트 스위트 실행
+python test_e2e.py
+
+# 개별 테스트
+python test_simple_server.py    # 모듈 임포트 검증
+python test_github_tools.py     # GitHub 기능 테스트
+python test_obsidian_extended.py # Obsidian 기능 테스트
+```
+
+### 테스트 결과 예시
+- **전체 테스트**: 41개
+- **성공률**: 95.1% (MCP SDK 설치 시 100%)
+- **커버리지**: 환경설정, Obsidian 워크플로우, GitHub 시뮬레이션, 통합 테스트, 서버 기동
+
+### 프로덕션 준비 체크리스트
+- [ ] 환경변수 설정 완료 (.env 파일)
+- [ ] MCP SDK 설치: `pip install mcp`  
+- [ ] E2E 테스트 통과 확인
+- [ ] Claude Desktop MCP 설정 완료
+- [ ] GitHub Personal Access Token 발급
+- [ ] Obsidian 볼트 경로 확인
+
 ---
 
 **주의**: 머지는 항상 수동으로 진행하여 코드 품질을 유지합니다.

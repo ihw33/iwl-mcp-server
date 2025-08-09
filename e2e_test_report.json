@@ -1,0 +1,298 @@
+{
+  "timestamp": "2025-08-09T17:02:33.690542",
+  "summary": {
+    "total": 41,
+    "passed": 39,
+    "failed": 2,
+    "success_rate": 95.1219512195122
+  },
+  "tests": [
+    {
+      "name": "Python 버전",
+      "success": true,
+      "details": "3.13.2",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.641036"
+    },
+    {
+      "name": "모듈 requests",
+      "success": true,
+      "details": "HTTP 클라이언트",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686573"
+    },
+    {
+      "name": "모듈 unicodedata",
+      "success": true,
+      "details": "유니코드 정규화",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686580"
+    },
+    {
+      "name": "모듈 pathlib",
+      "success": true,
+      "details": "경로 처리",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686582"
+    },
+    {
+      "name": "모듈 tempfile",
+      "success": true,
+      "details": "임시 파일",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686583"
+    },
+    {
+      "name": "모듈 json",
+      "success": true,
+      "details": "JSON 처리",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686585"
+    },
+    {
+      "name": "모듈 subprocess",
+      "success": true,
+      "details": "프로세스 실행",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686587"
+    },
+    {
+      "name": "환경변수 OBS_VAULT_PATH",
+      "success": true,
+      "details": "볼트 경로 (옵션): Not Set",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686592"
+    },
+    {
+      "name": "환경변수 GITHUB_TOKEN",
+      "success": true,
+      "details": "GitHub API 토큰 (옵션): Not Set",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686595"
+    },
+    {
+      "name": "환경변수 GITHUB_OWNER",
+      "success": true,
+      "details": "GitHub 소유자 (옵션): Not Set",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686597"
+    },
+    {
+      "name": "환경변수 GITHUB_REPO",
+      "success": true,
+      "details": "GitHub 레포명 (옵션): Not Set",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686599"
+    },
+    {
+      "name": "환경변수 IWL_DEFAULT_AUTHOR",
+      "success": true,
+      "details": "IWL 기본 작성자: Not Set",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.686601"
+    },
+    {
+      "name": "Obsidian 모듈 임포트",
+      "success": true,
+      "details": "모든 함수 로드 성공",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.687595"
+    },
+    {
+      "name": "IWL 노트 생성",
+      "success": true,
+      "details": "파일: 03_운영_관리_2025-08-09_E2E_테스트_문서.md",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.688190"
+    },
+    {
+      "name": "파일 읽기",
+      "success": true,
+      "details": "크기: 256 문자",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.688488"
+    },
+    {
+      "name": "문서 검색",
+      "success": true,
+      "details": "검색 결과: 1개",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.688745"
+    },
+    {
+      "name": "섹션 추가",
+      "success": true,
+      "details": "새 섹션 추가 완료",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.688873"
+    },
+    {
+      "name": "품질 검사",
+      "success": true,
+      "details": "이슈: 0개",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689131"
+    },
+    {
+      "name": "파일 이동",
+      "success": true,
+      "details": "이동 완료: 99_원본_파일/moved_test_document.md",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689329"
+    },
+    {
+      "name": "GitHub 모듈 임포트",
+      "success": true,
+      "details": "GitHub 유틸리티 로드 성공",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689806"
+    },
+    {
+      "name": "컨텐츠 정규화",
+      "success": true,
+      "details": "CRLF → LF 변환 성공",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689810"
+    },
+    {
+      "name": "카테고리 감지 (docs/readme.md)",
+      "success": true,
+      "details": "감지된 카테고리: docs",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689813"
+    },
+    {
+      "name": "카테고리 감지 (.github/workflows/test.yml)",
+      "success": true,
+      "details": "감지된 카테고리: chore",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689816"
+    },
+    {
+      "name": "카테고리 감지 (scripts/deploy.py)",
+      "success": true,
+      "details": "감지된 카테고리: feat",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689819"
+    },
+    {
+      "name": "카테고리 감지 (unknown/path.txt)",
+      "success": true,
+      "details": "감지된 카테고리: docs",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689821"
+    },
+    {
+      "name": "GitHub 설정",
+      "success": true,
+      "details": "환경변수 미설정 (시뮬레이션 모드)",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689824"
+    },
+    {
+      "name": "GitHub 시뮬레이션",
+      "success": true,
+      "details": "브랜치 생성: feature/e2e-test",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689826"
+    },
+    {
+      "name": "GitHub 시뮬레이션",
+      "success": true,
+      "details": "파일 업로드: docs/e2e-test.md",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689827"
+    },
+    {
+      "name": "GitHub 시뮬레이션",
+      "success": true,
+      "details": "PR 생성: [Docs] E2E Test Documentation",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689828"
+    },
+    {
+      "name": "GitHub 시뮬레이션",
+      "success": true,
+      "details": "라벨 추가: needs-review, documentation",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689829"
+    },
+    {
+      "name": "GitHub 시뮬레이션",
+      "success": true,
+      "details": "코멘트 작성: 자동 테스트로 생성된 문서입니다.",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.689830"
+    },
+    {
+      "name": "Obsidian 문서 생성",
+      "success": true,
+      "details": "파일: 01_기획_전략_2025-08-09_통합_테스트_계획서.md",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690120"
+    },
+    {
+      "name": "품질 검사 통과",
+      "success": true,
+      "details": "문서가 모든 기준을 충족",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690251"
+    },
+    {
+      "name": "GitHub 컨텐츠 준비",
+      "success": true,
+      "details": "정규화된 크기: 411 문자",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690283"
+    },
+    {
+      "name": "GitHub 경로 생성",
+      "success": true,
+      "details": "plans/2025-08-09_integration_test.md",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690292"
+    },
+    {
+      "name": "커밋 메시지 생성",
+      "success": true,
+      "details": "docs: add integration test plan",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690294"
+    },
+    {
+      "name": "통합 워크플로우 완료",
+      "success": true,
+      "details": "Obsidian → GitHub 플로우 검증 완료",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690295"
+    },
+    {
+      "name": "MCP SDK 임포트",
+      "success": false,
+      "details": "mcp 패키지 설치 필요: pip install mcp",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690480"
+    },
+    {
+      "name": "서버 설정",
+      "success": false,
+      "details": "MCP SDK 없음으로 스킵",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690482"
+    },
+    {
+      "name": "실행 방법",
+      "success": true,
+      "details": "직접 모듈 실행: python -m mcp_server.main",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690484"
+    },
+    {
+      "name": "실행 방법",
+      "success": true,
+      "details": "설치된 스크립트 실행: iwl-mcp-server",
+      "duration": 0,
+      "timestamp": "2025-08-09T17:02:33.690485"
+    }
+  ]
+}
