@@ -1,0 +1,176 @@
+name: Document Verification
+
+on:
+  pull_request:
+    types: [opened, synchronize, edited]
+    paths:
+      - 'plans/**/*.md'
+      - 'memos/**/*.md' 
+      - 'reviews/**/*.md'
+      - 'logs/**/*.md'
+      - 'docs/**/*.md'
+
+jobs:
+  verify-docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # PR diff를 위해 전체 히스토리 필요
+          
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+          
+      - name: Make verification script executable
+        run: chmod +x scripts/verify_docs.py
+        
+      - name: Run document verification
+        id: verify
+        run: |
+          echo "verification_result<<EOF" >> $GITHUB_OUTPUT
+          python scripts/verify_docs.py 2>&1 | tee verification.log
+          echo "EOF" >> $GITHUB_OUTPUT
+          
+          # 검증 결과를 exit code로 전달
+          python scripts/verify_docs.py
+        continue-on-error: true
+        
+      - name: Comment on PR - Success  
+        if: steps.verify.outcome == 'success'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            let output = '';
+            try {
+              output = fs.readFileSync('verification.log', 'utf8');
+            } catch (e) {
+              output = '검증 로그를 읽을 수 없습니다.';
+            }
+            
+            const body = `## ✅ 문서 검증 통과
+            
+            모든 문서가 품질 기준을 충족합니다!
+            
+            <details>
+            <summary>상세 검증 결과</summary>
+            
+            \`\`\`
+            ${output}
+            \`\`\`
+            
+            </details>
+            
+            🏷️ **verified** 라벨이 자동으로 부착되었습니다.`;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+            
+      - name: Comment on PR - Failure
+        if: steps.verify.outcome == 'failure'  
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            let output = '';
+            try {
+              output = fs.readFileSync('verification.log', 'utf8');
+            } catch (e) {
+              output = '검증 로그를 읽을 수 없습니다.';
+            }
+            
+            const body = `## ❌ 문서 검증 실패
+            
+            문서 품질 기준을 충족하지 않는 문제가 발견되었습니다.
+            
+            ### 🔧 해결 방법
+            1. 아래 상세 내용을 확인하여 문제점을 파악하세요
+            2. 문제를 수정한 후 다시 커밋하세요  
+            3. 검증이 자동으로 다시 실행됩니다
+            
+            <details>
+            <summary>🔍 상세 검증 결과</summary>
+            
+            \`\`\`
+            ${output}
+            \`\`\`
+            
+            </details>
+            
+            ### 📋 검증 기준 요약
+            - **출처/근거**: 모든 문서에 참조 자료나 근거가 명시되어야 함
+            - **결정사항**: 리뷰/계획 문서는 결론이나 결정사항 섹션이 필요함  
+            - **금칙어**: 'TBD', '???', '<!-- todo -->' 등은 제거되어야 함
+            
+            🏷️ **needs-verification** 라벨이 부착되었습니다.`;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner, 
+              repo: context.repo.repo,
+              body: body
+            });
+            
+      - name: Add needs-verification label on failure
+        if: steps.verify.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            github.rest.issues.addLabels({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['needs-verification']
+            });
+            
+            // verified 라벨이 있으면 제거
+            try {
+              await github.rest.issues.removeLabel({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: 'verified'
+              });
+            } catch (e) {
+              // 라벨이 없으면 무시
+            }
+            
+      - name: Add verified label on success
+        if: steps.verify.outcome == 'success'
+        uses: actions/github-script@v7  
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            github.rest.issues.addLabels({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              labels: ['verified']
+            });
+            
+            // needs-verification 라벨이 있으면 제거
+            try {
+              await github.rest.issues.removeLabel({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: 'needs-verification'  
+              });
+            } catch (e) {
+              // 라벨이 없으면 무시
+            }
