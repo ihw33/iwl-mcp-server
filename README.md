@@ -52,26 +52,61 @@ cp .env.example .env
 # .env 파일 편집하여 실제 값 입력
 # GITHUB_TOKEN=ghp_your_token_here
 # GITHUB_OWNER=your-username
-# GITHUB_REPO=iwl-docs
+# GITHUB_REPO=iwl-studio
 # OBS_VAULT_PATH=/path/to/your/obsidian/vault
+# IWL_DEFAULT_AUTHOR=Your-Name
+# IWL_DEFAULT_VERSION=v1.0.0
 ```
 
-### 3. 서버 실행
+### 3. MCP 서버 실행
 ```bash
-# MCP 서버 실행 (포트 27123)
-iwl-mcp
+# 방법 1: 직접 실행
+python -m mcp_server.main
+
+# 방법 2: 설치된 스크립트 사용
+iwl-mcp-server
+
+# 방법 3: HTTP 서버 모드 (개발용)
+uvicorn mcp_server.main:app --port 27123
 ```
 
 ## 🔌 클라이언트 연결
 
-### Claude Code 연결
-1. Claude Code 설정에서 MCP 서버 추가
-2. URL: `http://127.0.0.1:27123`
+### Claude Desktop MCP 설정
+Claude Desktop의 MCP 설정 파일에 다음 내용 추가:
 
-### ChatGPT 연결 (선택사항)
+```json
+{
+  "mcpServers": {
+    "iwl-mcp-server": {
+      "command": "python",
+      "args": ["-m", "mcp_server.main"],
+      "cwd": "/path/to/iwl-mcp-server",
+      "env": {
+        "GITHUB_TOKEN": "ghp_your_token_here",
+        "GITHUB_OWNER": "your-username",
+        "GITHUB_REPO": "iwl-studio",
+        "OBS_VAULT_PATH": "/path/to/your/obsidian/vault",
+        "IWL_DEFAULT_AUTHOR": "Your-Name"
+      }
+    }
+  }
+}
+```
+
+### Claude Code 연결
+```bash
+# 로컬 개발용
+python -m mcp_server.main
+```
+
+### ChatGPT 연결 (HTTP 터널)
 ```bash
 # Cloudflare Tunnel로 외부 노출
 cloudflared tunnel --url http://127.0.0.1:27123
+
+# 또는 ngrok 사용
+ngrok http 27123
 ```
 
 ## 🔒 보안 정책
@@ -159,30 +194,98 @@ else:
 3. **결과 요약** → `gh.comment_pr()`로 PR에 피드백 남기기  
 4. **라벨 관리** → 문제 시 `needs-verification`, 통과 시 `verified` 부착
 
+## 🛠️ 등록된 MCP 도구들 (14개)
+
+### Obsidian 도구 (7개)
+| 도구 | 설명 | 주요 매개변수 |
+|------|------|---------------|
+| `obs.search` | 볼트 내 문서 검색 | `keyword`, `subdir` |
+| `obs.read` | 문서 읽기 | `rel_path` |
+| `obs.upsert_markdown` | 문서 생성/업데이트 | `rel_path`, `content` |
+| `obs.create_iwl_note` | IWL 표준 노트 생성 | `category`, `title`, `body`, `tags`, `ymd` |
+| `obs.append_section` | 섹션 추가 | `rel_path`, `heading`, `content` |
+| `obs.move` | 파일 이동 | `src_rel_path`, `dst_rel_path` |
+| `obs.lint_markdown` | 문서 품질 검사 | `rel_path` |
+
+### GitHub 도구 (7개)  
+| 도구 | 설명 | 주요 매개변수 |
+|------|------|---------------|
+| `gh.create_branch` | 브랜치 생성 | `branch_name`, `from_branch` |
+| `gh.upsert_file` | 파일 생성/업데이트 | `branch`, `path`, `content`, `commit_message` |
+| `gh.create_pr` | Pull Request 생성 | `branch`, `title`, `body`, `base`, `draft` |
+| `gh.get_pr` | PR 정보 조회 | `number` |
+| `gh.list_pr` | PR 목록 조회 | `state`, `head`, `base` |
+| `gh.add_labels` | PR 라벨 추가 | `number`, `labels` |
+| `gh.remove_label` | PR 라벨 제거 | `number`, `label` |
+| `gh.comment_pr` | PR 코멘트 작성 | `number`, `body` |
+
 ## 📖 사용 가이드
 
-### Obsidian 작업
-```python
-# IWL 노트 생성
-obs.create_iwl_note("03_운영_관리", "회의록_샘플", "# 회의 내용", ["회의", "IWL"])
+### Obsidian 워크플로우
+```json
+// 1. IWL 표준 노트 생성
+{
+  "tool": "obs.create_iwl_note",
+  "arguments": {
+    "category": "03_운영_관리",
+    "title": "주간 회의록",  
+    "body": "# 회의 내용\n\n- 안건 1: 프로젝트 진행상황\n- 안건 2: 다음주 계획",
+    "tags": ["회의", "운영"],
+    "ymd": "2025-08-09"
+  }
+}
 
-# 파일 검색
-obs.search("회의", "03_운영_관리")
+// 2. 문서 검색
+{
+  "tool": "obs.search",
+  "arguments": {
+    "keyword": "회의",
+    "subdir": "03_운영_관리"
+  }
+}
 
-# 파일 읽기
-obs.read("03_운영_관리/03_운영_관리_2025-01-15_회의록_샘플.md")
+// 3. 품질 검사
+{
+  "tool": "obs.lint_markdown",
+  "arguments": {
+    "rel_path": "03_운영_관리/03_운영_관리_2025-08-09_주간_회의록.md"
+  }
+}
 ```
 
-### GitHub 작업
-```python
-# 브랜치 생성
-gh.create_branch("main", "feature/obsidian-sync")
+### GitHub 워크플로우
+```json
+// 1. 브랜치 생성
+{
+  "tool": "gh.create_branch",
+  "arguments": {
+    "branch_name": "feature/weekly-meeting-notes",
+    "from_branch": "main"
+  }
+}
 
-# 파일 업서트
-gh.upsert_file("docs/meeting.md", "내용", "docs: add meeting", "feature/obsidian-sync")
+// 2. 파일 업로드
+{
+  "tool": "gh.upsert_file",
+  "arguments": {
+    "branch": "feature/weekly-meeting-notes",
+    "path": "meetings/2025-08-09_weekly.md",
+    "content": "# 주간 회의록\n\n내용...",
+    "commit_message": "add weekly meeting notes"
+  }
+}
 
-# PR 생성
-gh.create_pr("feature/obsidian-sync", "main", "Meeting notes", "자동 생성")
+// 3. PR 생성  
+{
+  "tool": "gh.create_pr",
+  "arguments": {
+    "branch": "feature/weekly-meeting-notes",
+    "title": "[Docs] Weekly Meeting Notes",
+    "body": "## 변경 요약\n- 주간 회의록 추가\n\n## 근거/출처\n- 팀 회의 진행",
+    "base": "main",
+    "draft": false
+  }
+}
 ```
 
 ## 🔄 운영 플로우
