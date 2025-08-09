@@ -24,7 +24,12 @@ from .tools.obsidian import (
 from .tools.github import (
     gh_add_labels,    # 새로 추가된 라벨 도구
     gh_remove_label,
-    gh_comment_pr     # 새로 추가된 코멘트 도구
+    gh_comment_pr,    # 새로 추가된 코멘트 도구
+    gh_create_branch, # 브랜치 생성
+    gh_upsert_file,   # 파일 생성/업데이트
+    gh_create_pr,     # PR 생성
+    gh_get_pr,        # PR 조회
+    gh_list_pr        # PR 목록
 )
 from .tools.naming import standardize_filename, parse_iwl_filename
 from .tools.security import safe_join, validate_vault_path
@@ -59,14 +64,42 @@ def read_document(rel_path: str):
         return {"success": False, "error": "OBS_VAULT_PATH가 설정되지 않음"}
     return obs_read(vault_path, rel_path)
 
+# GitHub 관리 도구 래퍼들
+def create_branch(branch_name: str, from_branch: str = "main"):
+    """브랜치 생성 도구 - MCP 래퍼"""
+    return gh_create_branch(branch_name, from_branch)
+
+def upsert_file(branch: str, path: str, content: str, commit_message: str, author: str = None):
+    """파일 업서트 도구 - MCP 래퍼"""
+    return gh_upsert_file(branch, path, content, commit_message, author)
+
+def create_pr(branch: str, title: str, body: str, base: str = "main", draft: bool = False):
+    """PR 생성 도구 - MCP 래퍼"""
+    return gh_create_pr(branch, title, body, base, draft)
+
+def get_pr(pr_number: int):
+    """PR 조회 도구 - MCP 래퍼"""
+    return gh_get_pr(pr_number)
+
+def list_pr(state: str = "open", head: str = None, base: str = None):
+    """PR 목록 도구 - MCP 래퍼"""
+    return gh_list_pr(state, head, base)
+
 # 등록된 MCP 도구들 (추후 MCP SDK와 연동 시 사용)
 MCP_TOOLS = {
-    # 기존 Obsidian 도구들
+    # Obsidian 도구들
     "obs.read": read_document,
     "obs.search": search_documents,
-    "obs.lint_markdown": lint_markdown,  # 새로 추가
+    "obs.lint_markdown": lint_markdown,
     
-    # 새로 추가된 GitHub 도구들
+    # GitHub 관리 도구들 (새로 추가)
+    "gh.create_branch": create_branch,
+    "gh.upsert_file": upsert_file,
+    "gh.create_pr": create_pr,
+    "gh.get_pr": get_pr,
+    "gh.list_pr": list_pr,
+    
+    # GitHub 보조 도구들
     "gh.add_labels": add_pr_labels,
     "gh.comment_pr": comment_pr,
     
@@ -86,7 +119,14 @@ def main():
     for tool_name in sorted(MCP_TOOLS.keys()):
         print(f"  - {tool_name}")
     
-    print("\n✨ 새로 추가된 검증 지원 도구:")
+    print("\n✨ GitHub 완전 관리 도구:")
+    print("  - gh.create_branch: 브랜치 생성")
+    print("  - gh.upsert_file: 파일 생성/업데이트")
+    print("  - gh.create_pr: PR 생성")
+    print("  - gh.get_pr: PR 정보 조회")
+    print("  - gh.list_pr: PR 목록")
+    
+    print("\n🔧 검증 지원 도구:")
     print("  - obs.lint_markdown: 문서 품질 검사")
     print("  - gh.add_labels: PR 라벨 추가")  
     print("  - gh.comment_pr: PR 코멘트 작성")
