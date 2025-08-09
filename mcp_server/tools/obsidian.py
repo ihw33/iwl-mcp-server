@@ -1,6 +1,7 @@
 """Obsidian 볼트 관리 툴 - 확장 버전 (R/W/Search/Append/Move)"""
 
 import os
+import re
 import unicodedata
 from pathlib import Path
 from typing import List, Dict, Any, Optional
@@ -385,6 +386,133 @@ def obs_move_file(vault_root: str, old_rel_path: str, new_rel_path: str) -> Dict
             "error": str(e),
             "old_path": old_rel_path,
             "new_path": new_rel_path
+        }
+
+def obs_lint_markdown(vault_root: str, rel_path: str) -> Dict[str, Any]:
+    """마크다운 파일 검증 규칙 검사
+    
+    Args:
+        vault_root: 볼트 루트 경로
+        rel_path: 검사할 파일의 상대 경로
+        
+    Returns:
+        dict: 검사 결과 및 상세 리포트
+    """
+    try:
+        target_path = safe_join(vault_root, rel_path)
+        
+        if not target_path.exists():
+            return {
+                "success": False,
+                "error": f"파일이 존재하지 않음: {rel_path}"
+            }
+        
+        # 파일 내용 읽기
+        content = target_path.read_text(encoding="utf-8")
+        content_normalized = normalize_text(content)
+        
+        # 검증 결과 초기화
+        issues = []
+        warnings = []
+        
+        # 1. 금칙어 확인 ('TBD', '???', '<!-- todo -->')
+        forbidden_patterns = [
+            (r'\bTBD\b', 'TBD'),
+            (r'\?\?\?', '???'),
+            (r'<!--\s*todo\s*-->', '<!-- todo -->'),
+            (r'<!--\s*TODO\s*-->', '<!-- TODO -->')
+        ]
+        
+        forbidden_found = []
+        for pattern, name in forbidden_patterns:
+            matches = re.findall(pattern, content_normalized, re.IGNORECASE | re.MULTILINE)
+            if matches:
+                forbidden_found.append(f"{name} ({len(matches)}회)")
+        
+        if forbidden_found:
+            issues.append(f"금칙어 발견: {', '.join(forbidden_found)}")
+        
+        # 2. 출처/근거 확인
+        source_patterns = [
+            r'##?\s*출처',
+            r'##?\s*근거',  
+            r'##?\s*참고',
+            r'##?\s*reference',
+            r'##?\s*source',
+            r'\[.*\]\(.*\)',  # 마크다운 링크
+            r'https?://\S+'   # HTTP/HTTPS URL
+        ]
+        
+        source_count = 0
+        source_types = []
+        
+        for pattern in source_patterns:
+            matches = re.findall(pattern, content_normalized, re.IGNORECASE | re.MULTILINE)
+            if matches:
+                if pattern.startswith('##?'):
+                    source_types.append("섹션")
+                elif pattern.startswith(r'\['):
+                    source_types.append("링크")
+                else:
+                    source_types.append("URL")
+                source_count += len(matches)
+        
+        if source_count == 0:
+            issues.append("출처/근거 섹션 또는 참조 링크 없음")
+        else:
+            warnings.append(f"참조 자료: {source_count}개 ({', '.join(set(source_types))})")
+        
+        # 3. 결정사항 확인 (리뷰/계획 문서인 경우)
+        is_review_or_plan = any(keyword in rel_path.lower() 
+                              for keyword in ['review', 'plan', '리뷰', '계획'])
+        
+        has_decision = False
+        if is_review_or_plan:
+            decision_patterns = [
+                r'##?\s*결정사항',
+                r'##?\s*결론',
+                r'##?\s*decision',
+                r'##?\s*conclusion'
+            ]
+            
+            for pattern in decision_patterns:
+                if re.search(pattern, content_normalized, re.IGNORECASE | re.MULTILINE):
+                    has_decision = True
+                    break
+            
+            if not has_decision:
+                issues.append("결정사항/결론 섹션 누락 (리뷰/계획 문서)")
+            else:
+                warnings.append("결정사항 섹션 확인됨")
+        
+        # 4. 기본 통계
+        word_count = len(content_normalized.split())
+        line_count = len(content_normalized.split('\n'))
+        
+        # 결과 종합
+        is_valid = len(issues) == 0
+        
+        return {
+            "success": True,
+            "path": rel_path,
+            "valid": is_valid,
+            "issues": issues,
+            "warnings": warnings,
+            "stats": {
+                "word_count": word_count,
+                "line_count": line_count,
+                "source_references": source_count,
+                "has_decision_section": has_decision,
+                "is_review_or_plan": is_review_or_plan
+            },
+            "summary": f"{'✅ 검증 통과' if is_valid else '❌ 검증 실패'} - {len(issues)}개 이슈, {len(warnings)}개 경고"
+        }
+        
+    except Exception as e:
+        return {
+            "success": False,
+            "error": str(e),
+            "path": rel_path
         }
 
 def obs_list_categories(vault_root: str) -> Dict[str, Any]:

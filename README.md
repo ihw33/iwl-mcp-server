@@ -116,6 +116,49 @@ graph LR
 
 **참고**: 머지는 여전히 수동으로만 가능하며, 검증은 코드 품질 보장을 위한 사전 단계입니다.
 
+### 🛠️ 검증 지원 툴 사용 예
+
+MCP를 통해 문서 검증과 PR 관리를 자동화할 수 있습니다:
+
+```python
+# 1. 문서 초안 작성 후 검증
+lint_result = obs.lint_markdown("plans/new_feature_plan.md")
+
+# 2. 검증 결과를 바탕으로 PR에 코멘트
+if not lint_result["valid"]:
+    comment_body = f"""## 📝 문서 품질 검사 결과
+    
+{lint_result["summary"]}
+
+### 🔧 발견된 문제점:
+{chr(10).join(f"- {issue}" for issue in lint_result["issues"])}
+
+### 📊 문서 통계:
+- 단어 수: {lint_result["stats"]["word_count"]}개
+- 참조 자료: {lint_result["stats"]["source_references"]}개
+- 결정사항 섹션: {"✅" if lint_result["stats"]["has_decision_section"] else "❌"}
+
+**다음 단계**: 위 문제점들을 수정한 후 다시 커밋해주세요.
+"""
+    
+    # PR에 검증 결과 코멘트 작성
+    gh.comment_pr(123, comment_body)
+    
+    # needs-verification 라벨 부착
+    gh.add_labels(123, ["needs-verification"])
+
+else:
+    # 검증 통과 시 성공 메시지
+    gh.comment_pr(123, "✅ 문서 품질 검증을 통과했습니다!")
+    gh.add_labels(123, ["verified"])
+```
+
+**워크플로우 예시**:
+1. **문서 초안 저장** → `obs.upsert_markdown()` 또는 Obsidian 직접 작성
+2. **품질 검사** → `obs.lint_markdown()` 실행
+3. **결과 요약** → `gh.comment_pr()`로 PR에 피드백 남기기  
+4. **라벨 관리** → 문제 시 `needs-verification`, 통과 시 `verified` 부착
+
 ## 📖 사용 가이드
 
 ### Obsidian 작업
