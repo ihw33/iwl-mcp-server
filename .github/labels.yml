@@ -1,7 +1,0 @@
-- name: "needs-verification"
-  color: "FFA500"
-  description: "PR 문서 검증이 필요함"
-  
-- name: "verified" 
-  color: "2EA043"
-  description: "PR 문서 검증 완료"

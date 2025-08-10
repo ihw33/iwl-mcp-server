@@ -17,6 +17,7 @@ except ImportError:
 # MCP SDK imports
 from mcp.server import Server
 from mcp.server.models import InitializationOptions
+from mcp.server.lowlevel.server import NotificationOptions
 import mcp.server.stdio
 import mcp.types as types
 
@@ -443,8 +444,8 @@ async def main():
                 server_name="iwl-mcp-server",
                 server_version="1.0.0",
                 capabilities=server.get_capabilities(
-                    notification_options=None,
-                    experimental_capabilities=None,
+                    notification_options=NotificationOptions(),
+                    experimental_capabilities={},
                 ),
             ),
         )

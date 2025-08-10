@@ -1,5 +1,6 @@
 # Environment variables
 .env
+claude_desktop_config.json
 
 # Python
 __pycache__/
